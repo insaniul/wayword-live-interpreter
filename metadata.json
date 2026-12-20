@@ -1,0 +1,6 @@
+{
+  "name": "Wayword",
+  "description": "Real-time two-way travel interpreter with live side-by-side captions and natural translated speech.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
