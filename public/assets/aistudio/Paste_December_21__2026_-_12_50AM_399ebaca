@@ -1,0 +1,2062 @@
+Skip to content
+insaniul
+wayword-live-interpreter
+Repository navigation
+Code
+Issues
+Pull requests
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+Insights
+Settings
+Commit b7da174
+insaniul
+insaniul
+committed
+2 minutes ago
+feat: initialize Wayword travel interpreter application
+Add core application setup including React frontend, Tailwind CSS theme configuration, Vite build tooling, Express backend support, and environment configurations for the real-time two-way travel interpreter.
+main
+1 parent 
+b4dc970
+ commit 
+b7da174
+28 files changed
+
++4,721
+-11
+Lines changed: 4721 additions & 11 deletions
+File tree
+Filter files…
+.env.example
+.gitignore
+README.md
+bun.lock
+index.html
+metadata.json
+package.json
+server.ts
+src
+App.tsx
+components
+CaptionStage.tsx
+HistoryView.tsx
+LanguagePickerModal.tsx
+LiveWaveform.tsx
+PhrasebookView.tsx
+PreferencesPopover.tsx
+TopBar.tsx
+data
+languages.ts
+hooks
+useLiveInterpreter.ts
+index.css
+main.tsx
+types
+interpreter.ts
+utils
+audioPcm.test.ts
+audioPcm.ts
+storage.ts
+transcript.test.ts
+transcript.ts
+tsconfig.json
+vite.config.ts
+Search within code
+ 
+‎.env.example‎
++9
+Lines changed: 9 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,9 @@
+# GEMINI_API_KEY: Required for Gemini AI API calls.
+# AI Studio automatically injects this at runtime from user secrets.
+# Users configure this via the Secrets panel in the AI Studio UI.
+GEMINI_API_KEY="MY_GEMINI_API_KEY"
+# APP_URL: The URL where this applet is hosted.
+# AI Studio automatically injects this at runtime with the Cloud Run service URL.
+# Used for self-referential links, OAuth callbacks, and API endpoints.
+APP_URL="MY_APP_URL"
+‎.gitignore‎
++8
+Lines changed: 8 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,8 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+‎README.md‎
+-11
+Lines changed: 0 additions & 11 deletions
+This file was deleted.
+‎bun.lock‎
++612
+Lines changed: 612 additions & 0 deletions
+Some generated files are not rendered by default. Learn more about customizing how changed files appear on GitHub.
+‎index.html‎
++29
+Lines changed: 29 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wayword — Live Two-Way Travel Interpreter</title>
+    <meta
+      name="description"
+      content="Real-time two-way travel interpreter with live side-by-side captions and natural translated speech."
+    />
+    <meta property="og:title" content="Wayword — Live Two-Way Travel Interpreter" />
+    <meta
+      property="og:description"
+      content="Real-time two-way travel interpreter with live side-by-side captions and natural translated speech."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F6F6F3] text-[#14171A] antialiased selection:bg-[#0F6E6E]/15 selection:text-[#0F6E6E]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+‎metadata.json‎
++6
+Lines changed: 6 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,6 @@
+{
+  "name": "Wayword",
+  "description": "Real-time two-way travel interpreter with live side-by-side captions and natural translated speech.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+‎package.json‎
++38
+Lines changed: 38 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,38 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}
+‎server.ts‎
++407
+Lines changed: 407 additions & 0 deletions
+Large diffs are not rendered by default.
+‎src/App.tsx‎
++252
+Lines changed: 252 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,252 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type {
+  AppView,
+  CaptionSize,
+  Direction,
+  InterpreterMode,
+  SavedSession,
+  Utterance,
+} from './types/interpreter';
+import { getLanguageByCode } from './data/languages';
+import { loadHistory, loadPreferences, saveHistory, savePreferences } from './utils/storage';
+import { createSavedSession } from './utils/transcript';
+import { useLiveInterpreter } from './hooks/useLiveInterpreter';
+import { TopBar } from './components/TopBar';
+import { CaptionStage } from './components/CaptionStage';
+import { PhrasebookView } from './components/PhrasebookView';
+import { HistoryView } from './components/HistoryView';
+import { LanguagePickerModal } from './components/LanguagePickerModal';
+import { PreferencesPopover } from './components/PreferencesPopover';
+export default function App() {
+  const initialPrefs = useMemo(() => loadPreferences(), []);
+  const [activeView, setActiveView] = useState<AppView>('interpreter');
+  const [langACode, setLangACode] = useState<string>(initialPrefs.langACode);
+  const [langBCode, setLangBCode] = useState<string>(initialPrefs.langBCode);
+  const [mode, setMode] = useState<InterpreterMode>(initialPrefs.mode);
+  const [voiceName, setVoiceName] = useState<string>(initialPrefs.voiceName);
+  const [captionSize, setCaptionSize] = useState<CaptionSize>(initialPrefs.captionSize);
+  const [faceToFaceFlip, setFaceToFaceFlip] = useState<boolean>(initialPrefs.faceToFaceFlip);
+  const [audioPlaybackEnabled, setAudioPlaybackEnabled] = useState<boolean>(
+    initialPrefs.audioPlaybackEnabled
+  );
+  const [history, setHistory] = useState<SavedSession[]>(() => loadHistory());
+  const [pickerSlot, setPickerSlot] = useState<'a' | 'b' | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const langA = useMemo(() => getLanguageByCode(langACode), [langACode]);
+  const langB = useMemo(() => getLanguageByCode(langBCode), [langBCode]);
+  useEffect(() => {
+    savePreferences({
+      langACode,
+      langBCode,
+      mode,
+      voiceName,
+      captionSize,
+      faceToFaceFlip,
+      audioPlaybackEnabled,
+    });
+  }, [langACode, langBCode, mode, voiceName, captionSize, faceToFaceFlip, audioPlaybackEnabled]);
+  useEffect(() => {
+    saveHistory(history);
+  }, [history]);
+  const appendSavedSession = useCallback(
+    (utterances: Utterance[], startedAt: number, endedAt: number) => {
+      const session = createSavedSession(
+        utterances,
+        langACode,
+        langBCode,
+        startedAt,
+        endedAt,
+        `sess-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+      );
+      if (!session) return false;
+      setHistory((prev) => [session, ...prev]);
+      return true;
+    },
+    [langACode, langBCode]
+  );
+  const interpreter = useLiveInterpreter({
+    langACode,
+    langBCode,
+    mode,
+    voiceName,
+    audioPlaybackEnabled,
+    onSessionCompleted: (utterances, startedAt, endedAt) => {
+      appendSavedSession(utterances, startedAt, endedAt);
+    },
+  });
+  const handleToggleLive = useCallback(() => {
+    if (interpreter.status === 'live') {
+      interpreter.stopSession(true);
+    } else if (interpreter.status !== 'connecting') {
+      setActiveView('interpreter');
+      void interpreter.startSession();
+    }
+  }, [interpreter]);
+  const restartIfLive = useCallback(() => {
+    if (interpreter.status === 'live') {
+      interpreter.stopSession(true);
+    }
+  }, [interpreter]);
+  const handleSelectLanguage = useCallback(
+    (slot: 'a' | 'b', nextCode: string) => {
+      if (slot === 'a') {
+        if (nextCode === langACode) return;
+        restartIfLive();
+        if (nextCode === langBCode) {
+          setLangBCode(langACode);
+        }
+        setLangACode(nextCode);
+      } else {
+        if (nextCode === langBCode) return;
+        restartIfLive();
+        if (nextCode === langACode) {
+          setLangACode(langBCode);
+        }
+        setLangBCode(nextCode);
+      }
+    },
+    [langACode, langBCode, restartIfLive]
+  );
+  const handleSwapLanguages = useCallback(() => {
+    restartIfLive();
+    setLangACode(langBCode);
+    setLangBCode(langACode);
+  }, [langACode, langBCode, restartIfLive]);
+  const handleApplyPreset = useCallback(
+    (aCode: string, bCode: string) => {
+      restartIfLive();
+      setLangACode(aCode);
+      setLangBCode(bCode);
+    },
+    [restartIfLive]
+  );
+  const handleSelectManualDirection = useCallback(
+    (dir: Direction) => {
+      setMode('manual');
+      interpreter.setModeOnLiveSocket('manual');
+      interpreter.setActiveDirection(dir);
+    },
+    [interpreter]
+  );
+  const handleSelectAutoMode = useCallback(() => {
+    setMode('auto');
+    interpreter.setModeOnLiveSocket('auto');
+  }, [interpreter]);
+  const handleManualSaveSession = useCallback(() => {
+    const start = interpreter.sessionStartedAt ?? interpreter.utterances[0]?.timestamp ?? Date.now();
+    return appendSavedSession(interpreter.utterances, start, Date.now());
+  }, [appendSavedSession, interpreter.sessionStartedAt, interpreter.utterances]);
+  const handleDeleteHistoryItem = useCallback((id: string) => {
+    setHistory((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+  const handleClearAllHistory = useCallback(() => {
+    setHistory([]);
+  }, []);
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <TopBar
+        activeView={activeView}
+        onSelectView={setActiveView}
+        status={interpreter.status}
+        onToggleLive={handleToggleLive}
+      />
+      {activeView === 'interpreter' && (
+        <CaptionStage
+          langA={langA}
+          langB={langB}
+          status={interpreter.status}
+          errorMessage={interpreter.errorMessage}
+          mode={mode}
+          activeDirection={interpreter.activeDirection}
+          captionSize={captionSize}
+          faceToFaceFlip={faceToFaceFlip}
+          audioPlaybackEnabled={audioPlaybackEnabled}
+          utterances={interpreter.utterances}
+          activeDrafts={interpreter.activeDrafts}
+          micLevel={interpreter.micLevel}
+          isSpeakingOutput={interpreter.isSpeakingOutput}
+          elapsedMs={interpreter.elapsedMs}
+          onOpenPicker={(slot) => setPickerSlot(slot)}
+          onSwapLanguages={handleSwapLanguages}
+          onApplyPreset={handleApplyPreset}
+          onToggleLive={handleToggleLive}
+          onSelectManualDirection={handleSelectManualDirection}
+          onSelectAutoMode={handleSelectAutoMode}
+          onToggleAudioPlayback={() => setAudioPlaybackEnabled((prev) => !prev)}
+          onToggleFaceToFace={() => setFaceToFaceFlip((prev) => !prev)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onSaveSession={handleManualSaveSession}
+          onClearTranscript={interpreter.clearTranscript}
+          onClearError={interpreter.clearError}
+        />
+      )}
+      {activeView === 'phrasebook' && (
+        <PhrasebookView
+          langA={langA}
+          langB={langB}
+          onOpenPickerB={() => setPickerSlot('b')}
+          onGoToInterpreter={() => setActiveView('interpreter')}
+        />
+      )}
+      {activeView === 'history' && (
+        <HistoryView
+          sessions={history}
+          onDeleteSession={handleDeleteHistoryItem}
+          onClearAll={handleClearAllHistory}
+          onStartInterpreter={() => setActiveView('interpreter')}
+        />
+      )}
+      <LanguagePickerModal
+        open={pickerSlot !== null}
+        title={pickerSlot === 'a' ? 'Choose your language' : 'Choose partner language'}
+        selectedCode={pickerSlot === 'a' ? langACode : langBCode}
+        otherCode={pickerSlot === 'a' ? langBCode : langACode}
+        accent={pickerSlot === 'a' ? 'a' : 'b'}
+        onSelect={(code) => {
+          if (pickerSlot) handleSelectLanguage(pickerSlot, code);
+        }}
+        onClose={() => setPickerSlot(null)}
+      />
+      <PreferencesPopover
+        open={settingsOpen}
+        voiceName={voiceName}
+        captionSize={captionSize}
+        faceToFaceFlip={faceToFaceFlip}
+        isLive={interpreter.status === 'live'}
+        onChangeVoice={setVoiceName}
+        onChangeCaptionSize={setCaptionSize}
+        onToggleFaceToFace={() => setFaceToFaceFlip((prev) => !prev)}
+        onClose={() => setSettingsOpen(false)}
+      />
+    </div>
+  );
+}
+‎src/components/CaptionStage.tsx‎
++735
+Lines changed: 735 additions & 0 deletions
+Large diffs are not rendered by default.
+‎src/components/HistoryView.tsx‎
++263
+Lines changed: 263 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,263 @@
+import { useMemo, useState } from 'react';
+import { Check, ChevronDown, ChevronUp, Copy, Download, Search, Trash2 } from 'lucide-react';
+import type { SavedSession } from '../types/interpreter';
+import { getLanguageByCode } from '../data/languages';
+import { formatDuration, formatTimeShort, formatTranscriptExport } from '../utils/transcript';
+interface HistoryViewProps {
+  sessions: SavedSession[];
+  onDeleteSession: (id: string) => void;
+  onClearAll: () => void;
+  onStartInterpreter: () => void;
+}
+export function HistoryView({
+  sessions,
+  onDeleteSession,
+  onClearAll,
+  onStartInterpreter,
+}: HistoryViewProps) {
+  const [query, setQuery] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(sessions[0]?.id ?? null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const filtered = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return sessions;
+    return sessions.filter((s) => {
+      const langA = getLanguageByCode(s.langACode);
+      const langB = getLanguageByCode(s.langBCode);
+      if (
+        langA.name.toLowerCase().includes(normalized) ||
+        langB.name.toLowerCase().includes(normalized)
+      ) {
+        return true;
+      }
+      return s.utterances.some(
+        (u) =>
+          u.textA.toLowerCase().includes(normalized) ||
+          u.textB.toLowerCase().includes(normalized)
+      );
+    });
+  }, [sessions, query]);
+  const handleCopySession = async (session: SavedSession) => {
+    const langA = getLanguageByCode(session.langACode).name;
+    const langB = getLanguageByCode(session.langBCode).name;
+    const text = formatTranscriptExport(session.utterances, langA, langB);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(session.id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === session.id ? null : prev)), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+  const handleDownloadSession = (session: SavedSession) => {
+    const langA = getLanguageByCode(session.langACode).name;
+    const langB = getLanguageByCode(session.langBCode).name;
+    const text = formatTranscriptExport(session.utterances, langA, langB);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `wayword-${session.langACode}-${session.langBCode}-${session.id.slice(-4)}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pb-10 sm:pt-8">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+            Conversation history
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Saved bilingual transcripts stored locally on this device.
+          </p>
+        </div>
+        {sessions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search history"
+                aria-label="Search saved conversations"
+                className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirmClearAll) {
+                  onClearAll();
+                  setConfirmClearAll(false);
+                } else {
+                  setConfirmClearAll(true);
+                  window.setTimeout(() => setConfirmClearAll(false), 4000);
+                }
+              }}
+              className={`min-h-[42px] rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                confirmClearAll
+                  ? 'border-live bg-live text-white'
+                  : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+              }`}
+            >
+              {confirmClearAll ? 'Confirm clear' : 'Clear all'}
+            </button>
+          </div>
+        )}
+      </div>
+      {sessions.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-line bg-surface px-6 py-14 text-center">
+          <h2 className="font-display text-lg font-semibold text-ink">
+            No saved conversations yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-secondary">
+            When you finish a live conversation or tap Save inside the interpreter, your
+            side-by-side transcript will appear here.
+          </p>
+          <button
+            type="button"
+            onClick={onStartInterpreter}
+            className="mt-5 min-h-[44px] rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#262B31] cursor-pointer"
+          >
+            Go to interpreter
+          </button>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-line bg-surface px-6 py-12 text-center">
+          <p className="text-sm font-semibold text-ink">No matching saved conversations</p>
+          <p className="mt-1 text-sm text-ink-secondary">Try another language or keyword.</p>
+        </div>
+      ) : (
+        <div className="mt-5 space-y-3">
+          {filtered.map((session) => {
+            const langA = getLanguageByCode(session.langACode);
+            const langB = getLanguageByCode(session.langBCode);
+            const expanded = expandedId === session.id;
+            const dateLabel = new Date(session.startedAt).toLocaleDateString([], {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            });
+            const durationLabel = formatDuration(session.endedAt - session.startedAt);
+            const preview = session.utterances[0];
+            return (
+              <article
+                key={session.id}
+                className="overflow-hidden rounded-2xl border border-line bg-surface"
+              >
+                <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(expanded ? null : session.id)}
+                    aria-expanded={expanded}
+                    className="flex flex-1 items-start justify-between gap-3 text-left cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-display text-base font-semibold text-ink">
+                          {langA.name} / {langB.name}
+                        </span>
+                        <span className="font-mono text-xs text-ink-muted tabular-nums">
+                          {dateLabel} · {durationLabel} · {session.utterances.length}{' '}
+                          {session.utterances.length === 1 ? 'turn' : 'turns'}
+                        </span>
+                      </div>
+                      {preview && !expanded && (
+                        <p className="mt-1 truncate text-sm text-ink-secondary">
+                          {preview.textA || preview.textB}
+                        </p>
+                      )}
+                    </div>
+                    {expanded ? (
+                      <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
+                    ) : (
+                      <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
+                    )}
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleCopySession(session)}
+                      aria-label={`Copy ${langA.name} and ${langB.name} session`}
+                      className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink cursor-pointer"
+                    >
+                      {copiedId === session.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-lane-a" />
+                          <span className="text-lane-a">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadSession(session)}
+                      aria-label={`Download ${langA.name} and ${langB.name} session`}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-muted hover:text-ink cursor-pointer"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteSession(session.id)}
+                      aria-label={`Delete ${langA.name} and ${langB.name} session from ${dateLabel}`}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-secondary hover:bg-live-soft hover:text-live cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                {expanded && (
+                  <div className="border-t border-line divide-y divide-line/80">
+                    {session.utterances.map((u) => (
+                      <div key={u.id} className="grid grid-cols-1 md:grid-cols-2">
+                        <div className="px-5 py-3.5 md:border-r md:border-line">
+                          <div className="flex items-center justify-between text-xs text-ink-muted">
+                            <span className="font-medium text-lane-a">{langA.name}</span>
+                            <span className="font-mono tabular-nums">
+                              {formatTimeShort(u.timestamp)}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm leading-relaxed text-ink">{u.textA || '—'}</p>
+                        </div>
+                        <div className="border-t border-line/50 px-5 py-3.5 md:border-t-0">
+                          <div className="flex items-center justify-between text-xs text-ink-muted">
+                            <span className="font-medium text-lane-b">{langB.name}</span>
+                            <span className="font-mono tabular-nums">
+                              {formatTimeShort(u.timestamp)}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm leading-relaxed text-ink">{u.textB || '—'}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </main>
+  );
+}
+‎src/components/LanguagePickerModal.tsx‎
++152
+Lines changed: 152 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,152 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Search, X } from 'lucide-react';
+import type { LanguageOption } from '../types/interpreter';
+import { SUPPORTED_LANGUAGES } from '../data/languages';
+import { filterLanguages } from '../utils/transcript';
+interface LanguagePickerModalProps {
+  open: boolean;
+  title: string;
+  selectedCode: string;
+  otherCode: string;
+  accent: 'a' | 'b';
+  onSelect: (code: string) => void;
+  onClose: () => void;
+}
+export function LanguagePickerModal({
+  open,
+  title,
+  selectedCode,
+  otherCode,
+  accent,
+  onSelect,
+  onClose,
+}: LanguagePickerModalProps) {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 30);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+  const filtered = useMemo<LanguageOption[]>(
+    () => filterLanguages(SUPPORTED_LANGUAGES, query),
+    [query]
+  );
+  if (!open) return null;
+  const accentText = accent === 'a' ? 'text-lane-a' : 'text-lane-b';
+  const accentSoft = accent === 'a' ? 'bg-lane-a-soft' : 'bg-lane-b-soft';
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="flex max-h-[82vh] w-full max-w-lg flex-col rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-display text-base font-semibold text-ink">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close language picker"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lane-a"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="border-b border-line px-5 py-3">
+          <div className="relative flex items-center">
+            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-muted" />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search language, native script, or code"
+              aria-label="Search languages"
+              className="w-full rounded-lg border border-line bg-canvas py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface focus:outline-none"
+            />
+          </div>
+          <p className="mt-2 text-xs text-ink-muted">
+            {filtered.length} {filtered.length === 1 ? 'language' : 'languages'} available
+          </p>
+        </div>
+        <div className="caption-scroll flex-1 overflow-y-auto px-2 py-2">
+          {filtered.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <p className="text-sm font-medium text-ink">No matching language found</p>
+              <p className="mt-1 text-xs text-ink-muted">Try searching by English name or ISO code.</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-line/60">
+              {filtered.map((lang) => {
+                const isSelected = lang.code === selectedCode;
+                const isOther = lang.code === otherCode;
+                return (
+                  <li key={lang.code}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect(lang.code);
+                        onClose();
+                      }}
+                      className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-lane-a ${
+                        isSelected ? accentSoft : 'hover:bg-canvas'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-sm font-semibold text-ink">{lang.name}</span>
+                          <span className="text-sm text-ink-secondary">{lang.nativeName}</span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                          <span className="font-mono uppercase">{lang.code}</span>
+                          {lang.region && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="truncate">{lang.region}</span>
+                            </>
+                          )}
+                          {isOther && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>Selected on other lane (will swap)</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      {isSelected && <Check className={`h-4 w-4 shrink-0 ${accentText}`} />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+‎src/components/LiveWaveform.tsx‎
++47
+Lines changed: 47 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,47 @@
+interface LiveWaveformProps {
+  level: number;
+  isLive: boolean;
+  isSpeakingOutput: boolean;
+  tone?: 'a' | 'b' | 'auto';
+}
+const BAR_WEIGHTS = [0.45, 0.72, 1.0, 0.85, 0.62, 0.92, 0.55];
+export function LiveWaveform({
+  level,
+  isLive,
+  isSpeakingOutput,
+  tone = 'a',
+}: LiveWaveformProps) {
+  const colorClass = isSpeakingOutput
+    ? 'bg-ink'
+    : tone === 'b'
+      ? 'bg-lane-b'
+      : tone === 'auto'
+        ? 'bg-live'
+        : 'bg-lane-a';
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-6 w-12 items-center justify-center gap-[3px]"
+    >
+      {BAR_WEIGHTS.map((weight, idx) => {
+        const energy = isLive ? Math.max(isSpeakingOutput ? 0.45 : 0.14, level * weight) : 0.14;
+        const heightPercent = Math.round(Math.min(1, energy) * 100);
+        return (
+          <span
+            key={idx}
+            className={`w-[3px] rounded-full transition-[height,opacity] duration-75 ${
+              isLive ? colorClass : 'bg-line-strong'
+            }`}
+            style={{
+              height: `${Math.max(16, heightPercent)}%`,
+              opacity: isLive ? 0.5 + energy * 0.5 : 0.65,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+‎src/components/PhrasebookView.tsx‎
++213
+Lines changed: 213 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,213 @@
+import { useMemo, useState } from 'react';
+import { Check, Copy, Search, Volume2 } from 'lucide-react';
+import type { LanguageOption, PhraseCategory } from '../types/interpreter';
+import { PHRASE_CATEGORIES, TRAVEL_PHRASES } from '../data/languages';
+import { filterPhrases } from '../utils/transcript';
+interface PhrasebookViewProps {
+  langA: LanguageOption;
+  langB: LanguageOption;
+  onOpenPickerB: () => void;
+  onGoToInterpreter: () => void;
+}
+export function PhrasebookView({
+  langA,
+  langB,
+  onOpenPickerB,
+  onGoToInterpreter,
+}: PhrasebookViewProps) {
+  const [category, setCategory] = useState<'All' | PhraseCategory>('All');
+  const [query, setQuery] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  // If partner language is English and user language isn't, pair against the user's language.
+  const partnerIsEnglish = langB.code === 'en';
+  const lookupLang = partnerIsEnglish && langA.code !== 'en' ? langA : langB;
+  const phrases = useMemo(
+    () => filterPhrases(TRAVEL_PHRASES, category, query, lookupLang.code),
+    [category, query, lookupLang.code]
+  );
+  const handleCopy = async (text: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+  const handleSpeakPreview = (text: string, code: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = code;
+    window.speechSynthesis.speak(utterance);
+  };
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pb-10 sm:pt-8">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+            Travel phrasebook
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Quick offline-ready phrases paired with{' '}
+            <button
+              type="button"
+              onClick={onOpenPickerB}
+              className="font-semibold text-lane-b underline decoration-lane-b/40 underline-offset-2 hover:decoration-lane-b cursor-pointer"
+            >
+              {lookupLang.name}
+            </button>
+            .
+          </p>
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search phrases"
+            aria-label="Search travel phrases"
+            className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
+          />
+        </div>
+      </div>
+      {/* Category filter tabs */}
+      <div
+        role="tablist"
+        aria-label="Phrase categories"
+        className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1"
+      >
+        {PHRASE_CATEGORIES.map((item) => {
+          const active = category === item;
+          return (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setCategory(item)}
+              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                active
+                  ? 'bg-ink text-white'
+                  : 'bg-surface border border-line text-ink-secondary hover:border-line-strong hover:text-ink'
+              }`}
+            >
+              {item}
+            </button>
+          );
+        })}
+      </div>
+      {phrases.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-line bg-surface px-6 py-12 text-center">
+          <p className="text-sm font-semibold text-ink">No matching phrases</p>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Try clearing your search or switching to live voice translation.
+          </p>
+          <button
+            type="button"
+            onClick={onGoToInterpreter}
+            className="mt-4 min-h-[42px] rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-[#262B31] cursor-pointer"
+          >
+            Open interpreter
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface divide-y divide-line">
+          {phrases.map((phrase) => {
+            const leftText = partnerIsEnglish && langA.code !== 'en'
+              ? phrase.translations[langA.code]
+              : phrase.english;
+            const rightText = partnerIsEnglish
+              ? phrase.english
+              : phrase.translations[langB.code];
+            const leftLabel = partnerIsEnglish && langA.code !== 'en' ? langA.name : 'English';
+            const rightLabel = partnerIsEnglish ? 'English' : langB.name;
+            const speakCode = partnerIsEnglish ? 'en' : langB.code;
+            const copyKey = `${phrase.id}-${speakCode}`;
+            return (
+              <article
+                key={phrase.id}
+                className="grid grid-cols-1 gap-4 px-5 py-4 md:grid-cols-12 md:items-center"
+              >
+                <div className="md:col-span-5">
+                  <p className="text-xs text-ink-muted">
+                    {phrase.category} · {phrase.context} · {leftLabel}
+                  </p>
+                  <p className="mt-1 text-[15px] font-medium text-ink leading-snug">
+                    {leftText || phrase.english}
+                  </p>
+                </div>
+                <div className="md:col-span-5 md:border-l md:border-line md:pl-5">
+                  {rightText ? (
+                    <>
+                      <p className="text-xs font-medium text-lane-b">{rightLabel}</p>
+                      <p className="mt-1 text-base font-medium text-ink leading-snug">
+                        {rightText}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-ink-muted">
+                      Live translation ready for {rightLabel} — tap Interpreter to speak this phrase.
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center justify-end gap-1.5 md:col-span-2">
+                  {rightText ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSpeakPreview(rightText, speakCode)}
+                        aria-label={`Play ${rightLabel} pronunciation for ${phrase.english}`}
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink-secondary hover:border-line-strong hover:text-ink cursor-pointer"
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(rightText, copyKey)}
+                        aria-label={`Copy ${rightLabel} phrase`}
+                        className="flex h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-ink-secondary hover:border-line-strong hover:text-ink cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {copiedId === copyKey ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-lane-a" />
+                            <span className="text-lane-a">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onGoToInterpreter}
+                      className="min-h-[38px] rounded-lg border border-line px-3 text-xs font-medium text-ink hover:border-line-strong cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Speak live
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </main>
+  );
+}
+‎src/components/PreferencesPopover.tsx‎
++155
+Lines changed: 155 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,155 @@
+import { useEffect } from 'react';
+import { Check, X } from 'lucide-react';
+import type { CaptionSize } from '../types/interpreter';
+import { VOICE_OPTIONS } from '../data/languages';
+interface PreferencesPopoverProps {
+  open: boolean;
+  voiceName: string;
+  captionSize: CaptionSize;
+  faceToFaceFlip: boolean;
+  isLive: boolean;
+  onChangeVoice: (voiceName: string) => void;
+  onChangeCaptionSize: (size: CaptionSize) => void;
+  onToggleFaceToFace: () => void;
+  onClose: () => void;
+}
+export function PreferencesPopover({
+  open,
+  voiceName,
+  captionSize,
+  faceToFaceFlip,
+  isLive,
+  onChangeVoice,
+  onChangeCaptionSize,
+  onToggleFaceToFace,
+  onClose,
+}: PreferencesPopoverProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 backdrop-blur-[2px] sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Interpreter settings"
+        className="w-full max-w-md rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-display text-base font-semibold text-ink">Interpreter settings</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close settings"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lane-a"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="max-h-[75vh] overflow-y-auto px-5 pb-6 pt-4 space-y-6">
+          <section>
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">Caption size</h3>
+              <span className="text-xs text-ink-muted">Outdoor legibility</span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1">
+              <button
+                type="button"
+                onClick={() => onChangeCaptionSize('normal')}
+                className={`min-h-[40px] rounded-md px-3 text-sm font-medium transition-colors cursor-pointer ${
+                  captionSize === 'normal'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                Normal
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeCaptionSize('large')}
+                className={`min-h-[40px] rounded-md px-3 text-sm font-medium transition-colors cursor-pointer ${
+                  captionSize === 'large'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                Large
+              </button>
+            </div>
+          </section>
+          <section className="flex items-center justify-between gap-4 border-t border-line pt-5">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Face-to-face flip</h3>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Rotate the partner caption lane 180° for across-the-table reading.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={faceToFaceFlip}
+              aria-label="Toggle face-to-face flip"
+              onClick={onToggleFaceToFace}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lane-a ${
+                faceToFaceFlip ? 'bg-ink' : 'bg-line-strong'
+              }`}
+            >
+              <span
+                className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-150 ${
+                  faceToFaceFlip ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </section>
+          <section className="border-t border-line pt-5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">Translated voice</h3>
+              {isLive && (
+                <span className="text-xs text-ink-muted">Applies on next session</span>
+              )}
+            </div>
+            <ul className="mt-2.5 overflow-hidden divide-y divide-line/60 rounded-xl border border-line bg-canvas/40">
+              {VOICE_OPTIONS.map((voice) => {
+                const selected = voice.id === voiceName;
+                return (
+                  <li key={voice.id}>
+                    <button
+                      type="button"
+                      onClick={() => onChangeVoice(voice.id)}
+                      className={`flex min-h-[48px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                        selected ? 'bg-surface' : 'hover:bg-surface/70'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-ink">{voice.label}</p>
+                        <p className="text-xs text-ink-muted">{voice.detail}</p>
+                      </div>
+                      {selected && <Check className="h-4 w-4 shrink-0 text-ink" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+‎src/components/TopBar.tsx‎
++106
+Lines changed: 106 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,106 @@
+import type { AppView, ConnectionStatus } from '../types/interpreter';
+interface TopBarProps {
+  activeView: AppView;
+  onSelectView: (view: AppView) => void;
+  status: ConnectionStatus;
+  onToggleLive: () => void;
+}
+const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
+  { id: 'interpreter', label: 'Interpreter' },
+  { id: 'phrasebook', label: 'Phrasebook' },
+  { id: 'history', label: 'History' },
+];
+export function TopBar({ activeView, onSelectView, status, onToggleLive }: TopBarProps) {
+  const isLive = status === 'live';
+  const isConnecting = status === 'connecting';
+  return (
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6">
+          <button
+            type="button"
+            onClick={() => onSelectView('interpreter')}
+            className="font-display text-lg font-bold tracking-tight text-ink whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lane-a cursor-pointer"
+          >
+            Wayword
+          </button>
+          <nav
+            aria-label="Primary"
+            className="hidden sm:flex items-center gap-7"
+          >
+            {NAV_ITEMS.map((item) => {
+              const active = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectView(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lane-a ${
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-ink"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={onToggleLive}
+              disabled={isConnecting}
+              className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lane-a disabled:opacity-60 disabled:cursor-wait ${
+                isLive
+                  ? 'bg-live text-white hover:bg-[#9E2E1A]'
+                  : 'bg-ink text-white hover:bg-[#262B31]'
+              }`}
+            >
+              {isLive ? 'End Session' : isConnecting ? 'Connecting...' : 'Start Live'}
+            </button>
+          </div>
+        </div>
+      </header>
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-surface/95 backdrop-blur-md sm:hidden"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectView(item.id)}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex min-h-[50px] items-center justify-center text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-lane-a ${
+                active ? 'text-ink' : 'text-ink-muted'
+              }`}
+            >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-6 top-0 h-[2px] bg-ink"
+                />
+              )}
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+‎src/data/languages.ts‎
++391
+Lines changed: 391 additions & 0 deletions
+Large diffs are not rendered by default.
+‎src/hooks/useLiveInterpreter.ts‎
++585
+Lines changed: 585 additions & 0 deletions
+Large diffs are not rendered by default.
+‎src/index.css‎
++67
+Lines changed: 67 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,67 @@
+@import "tailwindcss";
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0f0ec;
+  --color-line: #e3e3de;
+  --color-line-strong: #cfcfc8;
+  --color-ink: #14171a;
+  --color-ink-secondary: #525b66;
+  --color-ink-muted: #6c7580;
+  --color-lane-a: #0f6e6e;
+  --color-lane-a-soft: #edf6f5;
+  --color-lane-b: #324a8a;
+  --color-lane-b-soft: #eef1f9;
+  --color-live: #b93822;
+  --color-live-soft: #fcf1ee;
+}
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+/* Custom subtle scrollbars for caption lanes */
+.caption-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.caption-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.caption-scroll::-webkit-scrollbar-thumb {
+  background-color: #d4d4ce;
+  border-radius: 9999px;
+}
+.caption-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #b8b8b0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+‎src/main.tsx‎
++5
+Lines changed: 5 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,5 @@
+import {createRoot} from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+createRoot(document.getElementById('root')!).render(<App />);
+‎src/types/interpreter.ts‎
++88
+Lines changed: 88 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,88 @@
+export type Direction = 'a-to-b' | 'b-to-a';
+export type InterpreterMode = 'manual' | 'auto';
+export type AppView = 'interpreter' | 'phrasebook' | 'history';
+export type CaptionSize = 'normal' | 'large';
+export type ConnectionStatus = 'idle' | 'connecting' | 'live' | 'error';
+export interface LanguageOption {
+  code: string;
+  name: string;
+  nativeName: string;
+  region?: string;
+}
+export interface VoiceOption {
+  id: string;
+  label: string;
+  detail: string;
+}
+export interface Utterance {
+  id: string;
+  direction: Direction;
+  textA: string;
+  textB: string;
+  sourceCode: string;
+  targetCode: string;
+  timestamp: number;
+}
+export interface DraftCaption {
+  direction: Direction;
+  inputText: string;
+  outputText: string;
+  startedAt: number;
+}
+export interface SavedSession {
+  id: string;
+  langACode: string;
+  langBCode: string;
+  startedAt: number;
+  endedAt: number;
+  utterances: Utterance[];
+}
+export interface PhraseItem {
+  id: string;
+  category: PhraseCategory;
+  english: string;
+  context: string;
+  translations: Record<string, string>;
+}
+export type PhraseCategory =
+  | 'Essentials'
+  | 'Transit'
+  | 'Dining'
+  | 'Hotel'
+  | 'Shopping'
+  | 'Emergency';
+export interface ServerToClientMessage {
+  type:
+    | 'ready'
+    | 'status'
+    | 'inputTranscript'
+    | 'outputTranscript'
+    | 'audio'
+    | 'turnComplete'
+    | 'interrupted'
+    | 'error';
+  direction?: Direction;
+  text?: string;
+  audio?: string;
+  status?: string;
+  message?: string;
+  code?: string;
+}
+export interface ClientToServerMessage {
+  type: 'start' | 'mode' | 'audio' | 'stop';
+  langACode?: string;
+  langBCode?: string;
+  mode?: InterpreterMode;
+  activeDirection?: Direction;
+  voiceName?: string;
+  data?: string;
+}
+‎src/utils/audioPcm.test.ts‎
++49
+Lines changed: 49 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  base64ToInt16Pcm,
+  computeRmsLevel,
+  downsampleFloat32,
+  float32ToInt16Pcm,
+  int16PcmToBase64,
+  int16PcmToFloat32,
+} from './audioPcm';
+test('float32ToInt16Pcm clamps out-of-range samples safely', () => {
+  const samples = new Float32Array([-2.5, -1, 0, 0.5, 1, 3.0]);
+  const pcm = float32ToInt16Pcm(samples);
+  assert.deepEqual(Array.from(pcm), [-32768, -32768, 0, 16384, 32767, 32767]);
+});
+test('int16 PCM base64 round-trip preserves values', () => {
+  const original = new Int16Array([-32768, -1024, 0, 512, 16384, 32767]);
+  const encoded = int16PcmToBase64(original);
+  const decoded = base64ToInt16Pcm(encoded);
+  assert.deepEqual(Array.from(decoded), Array.from(original));
+});
+test('int16PcmToFloat32 reconstructs normalized floats', () => {
+  const pcm = new Int16Array([-32768, 0, 32767]);
+  const floats = int16PcmToFloat32(pcm);
+  assert.equal(floats[0], -1);
+  assert.equal(floats[1], 0);
+  assert.ok(Math.abs(floats[2] - 1) < 1e-4);
+});
+test('downsampleFloat32 converts 48kHz to 16kHz at expected length', () => {
+  const input = new Float32Array(4800);
+  for (let i = 0; i < input.length; i++) {
+    input[i] = Math.sin((2 * Math.PI * i) / 48);
+  }
+  const output = downsampleFloat32(input, 48000, 16000);
+  assert.equal(output.length, 1600);
+  assert.ok(Math.abs(output[0]) < 1e-4);
+});
+test('computeRmsLevel returns 0 for silence and caps at 1 for loud input', () => {
+  assert.equal(computeRmsLevel(new Float32Array(0)), 0);
+  assert.equal(computeRmsLevel(new Float32Array([0, 0, 0, 0])), 0);
+  assert.equal(computeRmsLevel(new Float32Array([1, -1, 1, -1])), 1);
+  const speech = new Float32Array([0.1, -0.1, 0.1, -0.1]);
+  assert.ok(Math.abs(computeRmsLevel(speech) - 0.4) < 1e-4);
+});
+‎src/utils/audioPcm.ts‎
++88
+Lines changed: 88 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,88 @@
+/**
+ * Pure PCM audio conversion helpers for Gemini Live API:
+ * - Mic input: 16kHz, 16-bit signed PCM, little-endian, mono
+ * - Model output: 24kHz, 16-bit signed PCM, little-endian, mono
+ */
+export function downsampleFloat32(
+  samples: Float32Array,
+  fromSampleRate: number,
+  toSampleRate: number
+): Float32Array {
+  if (samples.length === 0) return new Float32Array(0);
+  if (fromSampleRate <= 0 || toSampleRate <= 0 || fromSampleRate === toSampleRate) {
+    return samples;
+  }
+  const ratio = fromSampleRate / toSampleRate;
+  const outputLength = Math.max(1, Math.round(samples.length / ratio));
+  const result = new Float32Array(outputLength);
+  for (let i = 0; i < outputLength; i++) {
+    const position = i * ratio;
+    const leftIndex = Math.floor(position);
+    const rightIndex = Math.min(leftIndex + 1, samples.length - 1);
+    const fraction = position - leftIndex;
+    result[i] = samples[leftIndex] * (1 - fraction) + samples[rightIndex] * fraction;
+  }
+  return result;
+}
+export function float32ToInt16Pcm(samples: Float32Array): Int16Array {
+  const pcm = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    const clamped = Math.max(-1, Math.min(1, samples[i]));
+    pcm[i] = clamped < 0 ? Math.round(clamped * 0x8000) : Math.round(clamped * 0x7fff);
+  }
+  return pcm;
+}
+export function int16PcmToFloat32(pcm: Int16Array): Float32Array {
+  const float32 = new Float32Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) {
+    const sample = pcm[i];
+    float32[i] = sample < 0 ? sample / 0x8000 : sample / 0x7fff;
+  }
+  return float32;
+}
+export function int16PcmToBase64(pcm: Int16Array): string {
+  const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    for (let j = 0; j < slice.length; j++) {
+      binary += String.fromCharCode(slice[j]);
+    }
+  }
+  return btoa(binary);
+}
+export function base64ToInt16Pcm(base64: string): Int16Array {
+  if (!base64) return new Int16Array(0);
+  const binary = atob(base64);
+  const byteLength = binary.length - (binary.length % 2);
+  const bytes = new Uint8Array(byteLength);
+  for (let i = 0; i < byteLength; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Int16Array(bytes.buffer, bytes.byteOffset, byteLength / 2);
+}
+export function computeRmsLevel(samples: Float32Array): number {
+  if (samples.length === 0) return 0;
+  let sumSquares = 0;
+  for (let i = 0; i < samples.length; i++) {
+    sumSquares += samples[i] * samples[i];
+  }
+  const rms = Math.sqrt(sumSquares / samples.length);
+  // Map typical speech RMS (0.0 - 0.35) cleanly to 0 - 1
+  return Math.min(1, rms / 0.25);
+}
+export function encodeMicChunkToBase64(samples: Float32Array, inputSampleRate: number): string {
+  const resampled = downsampleFloat32(samples, inputSampleRate, 16000);
+  const int16 = float32ToInt16Pcm(resampled);
+  return int16PcmToBase64(int16);
+}
+‎src/utils/storage.ts‎
++73
+Lines changed: 73 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,73 @@
+import type { CaptionSize, InterpreterMode, SavedSession } from '../types/interpreter';
+const PREFS_KEY = 'wayword:preferences:v1';
+const HISTORY_KEY = 'wayword:history:v1';
+export interface UserPreferences {
+  langACode: string;
+  langBCode: string;
+  mode: InterpreterMode;
+  voiceName: string;
+  captionSize: CaptionSize;
+  faceToFaceFlip: boolean;
+  audioPlaybackEnabled: boolean;
+}
+export const DEFAULT_PREFERENCES: UserPreferences = {
+  langACode: 'en',
+  langBCode: 'ja',
+  mode: 'manual',
+  voiceName: 'mirror',
+  captionSize: 'normal',
+  faceToFaceFlip: false,
+  audioPlaybackEnabled: true,
+};
+export function loadPreferences(): UserPreferences {
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_PREFERENCES;
+    const parsed = JSON.parse(raw) as Partial<UserPreferences>;
+    return {
+      langACode: typeof parsed.langACode === 'string' ? parsed.langACode : DEFAULT_PREFERENCES.langACode,
+      langBCode: typeof parsed.langBCode === 'string' ? parsed.langBCode : DEFAULT_PREFERENCES.langBCode,
+      mode: parsed.mode === 'auto' ? 'auto' : 'manual',
+      voiceName: typeof parsed.voiceName === 'string' ? parsed.voiceName : DEFAULT_PREFERENCES.voiceName,
+      captionSize: parsed.captionSize === 'large' ? 'large' : 'normal',
+      faceToFaceFlip: Boolean(parsed.faceToFaceFlip),
+      audioPlaybackEnabled:
+        typeof parsed.audioPlaybackEnabled === 'boolean'
+          ? parsed.audioPlaybackEnabled
+          : DEFAULT_PREFERENCES.audioPlaybackEnabled,
+    };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+export function savePreferences(prefs: UserPreferences): void {
+  try {
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
+export function loadHistory(): SavedSession[] {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedSession[]) : [];
+  } catch {
+    return [];
+  }
+}
+export function saveHistory(sessions: SavedSession[]): void {
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(sessions.slice(0, 50)));
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
+‎src/utils/transcript.test.ts‎
++111
+Lines changed: 111 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  filterLanguages,
+  filterPhrases,
+  finalizeDraftUtterance,
+  formatDuration,
+  formatTranscriptExport,
+  mergeTranscriptChunk,
+} from './transcript';
+import { SUPPORTED_LANGUAGES, TRAVEL_PHRASES } from '../data/languages';
+test('mergeTranscriptChunk joins delta chunks with smart spacing', () => {
+  assert.equal(mergeTranscriptChunk('', 'Hello'), 'Hello');
+  assert.equal(mergeTranscriptChunk('Hello', 'world'), 'Hello world');
+  assert.equal(mergeTranscriptChunk('Hello world', '!'), 'Hello world!');
+  assert.equal(mergeTranscriptChunk('こんにちは', '世界'), 'こんにちは世界');
+});
+test('mergeTranscriptChunk handles cumulative updates without duplicating text', () => {
+  assert.equal(mergeTranscriptChunk('Where is the', 'Where is the train station?'), 'Where is the train station?');
+});
+test('finalizeDraftUtterance maps speaker A and speaker B lanes accurately', () => {
+  const fromA = finalizeDraftUtterance(
+    {
+      direction: 'a-to-b',
+      inputText: 'One ticket to Kyoto please.',
+      outputText: '京都までの切符を一枚ください。',
+      startedAt: 1700000000000,
+    },
+    'en',
+    'ja',
+    'u-1'
+  );
+  assert.ok(fromA);
+  assert.equal(fromA.textA, 'One ticket to Kyoto please.');
+  assert.equal(fromA.textB, '京都までの切符を一枚ください。');
+  assert.equal(fromA.sourceCode, 'en');
+  assert.equal(fromA.targetCode, 'ja');
+  const fromB = finalizeDraftUtterance(
+    {
+      direction: 'b-to-a',
+      inputText: '3番ホームです。',
+      outputText: 'It is on platform 3.',
+      startedAt: 1700000005000,
+    },
+    'en',
+    'ja',
+    'u-2'
+  );
+  assert.ok(fromB);
+  assert.equal(fromB.textA, 'It is on platform 3.');
+  assert.equal(fromB.textB, '3番ホームです。');
+  assert.equal(fromB.sourceCode, 'ja');
+  assert.equal(fromB.targetCode, 'en');
+});
+test('finalizeDraftUtterance returns null for empty drafts', () => {
+  const result = finalizeDraftUtterance(
+    { direction: 'a-to-b', inputText: '   ', outputText: '', startedAt: 1000 },
+    'en',
+    'es',
+    'u-empty'
+  );
+  assert.equal(result, null);
+});
+test('formatDuration outputs padded MM:SS', () => {
+  assert.equal(formatDuration(0), '00:00');
+  assert.equal(formatDuration(65000), '01:05');
+  assert.equal(formatDuration(600000), '10:00');
+});
+test('formatTranscriptExport creates readable bilingual text log', () => {
+  const text = formatTranscriptExport(
+    [
+      {
+        id: '1',
+        direction: 'a-to-b',
+        textA: 'Good morning',
+        textB: 'Buenos días',
+        sourceCode: 'en',
+        targetCode: 'es',
+        timestamp: 1700000000000,
+      },
+    ],
+    'English',
+    'Spanish'
+  );
+  assert.ok(text.includes('Wayword Live Conversation (English / Spanish)'));
+  assert.ok(text.includes('English: Good morning'));
+  assert.ok(text.includes('Spanish: Buenos días'));
+});
+test('filterLanguages matches English name, native name, and ISO code', () => {
+  assert.equal(filterLanguages(SUPPORTED_LANGUAGES, 'Español')[0]?.code, 'es');
+  assert.equal(filterLanguages(SUPPORTED_LANGUAGES, 'ja')[0]?.code, 'ja');
+  assert.equal(filterLanguages(SUPPORTED_LANGUAGES, 'nonexistent-language-xyz').length, 0);
+});
+test('filterPhrases filters by category and text query', () => {
+  const transit = filterPhrases(TRAVEL_PHRASES, 'Transit', '', 'ja');
+  assert.ok(transit.length >= 2);
+  assert.ok(transit.every((p) => p.category === 'Transit'));
+  const allergy = filterPhrases(TRAVEL_PHRASES, 'All', 'allergy', 'es');
+  assert.equal(allergy.length, 1);
+  assert.equal(allergy[0]?.category, 'Dining');
+});
+‎src/utils/transcript.ts‎
++154
+Lines changed: 154 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,154 @@
+import type {
+  Direction,
+  DraftCaption,
+  LanguageOption,
+  PhraseCategory,
+  PhraseItem,
+  SavedSession,
+  Utterance,
+} from '../types/interpreter';
+/**
+ * Merges an incoming streaming transcript chunk into an existing caption line.
+ * Handles both incremental delta chunks and occasional overlapping cumulative chunks.
+ */
+export function mergeTranscriptChunk(existing: string, incoming: string): string {
+  const next = incoming;
+  if (!next) return existing;
+  if (!existing) return next.trimStart();
+  // If the server sends a cumulative string that already starts with the current text
+  if (next.length >= existing.length && next.startsWith(existing)) {
+    return next;
+  }
+  // Avoid adding double spaces or spaces before punctuation
+  const trimmedNext = next.trimStart();
+  if (!trimmedNext) return existing;
+  const needsSpace =
+    !/\s$/.test(existing) &&
+    !/^[.,!?;:)\]]/.test(trimmedNext) &&
+    !/[\u3040-\u30ff\u4e00-\u9faf\u3000-\u303f]$/.test(existing) &&
+    !/^[\u3040-\u30ff\u4e00-\u9faf\u3000-\u303f]/.test(trimmedNext) &&
+    !/^\s/.test(next);
+  return needsSpace ? `${existing} ${trimmedNext}` : `${existing}${next}`;
+}
+export function finalizeDraftUtterance(
+  draft: DraftCaption,
+  langACode: string,
+  langBCode: string,
+  id: string
+): Utterance | null {
+  const input = draft.inputText.trim();
+  const output = draft.outputText.trim();
+  if (!input && !output) return null;
+  const isAToB = draft.direction === 'a-to-b';
+  return {
+    id,
+    direction: draft.direction,
+    textA: isAToB ? input : output,
+    textB: isAToB ? output : input,
+    sourceCode: isAToB ? langACode : langBCode,
+    targetCode: isAToB ? langBCode : langACode,
+    timestamp: draft.startedAt,
+  };
+}
+export function formatTimeShort(timestamp: number): string {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+export function formatDuration(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+export function formatTranscriptExport(
+  utterances: Utterance[],
+  langAName: string,
+  langBName: string
+): string {
+  if (utterances.length === 0) return '';
+  const header = `Wayword Live Conversation (${langAName} / ${langBName})`;
+  const lines = utterances.map((u) => {
+    const time = formatTimeShort(u.timestamp);
+    const speaker = u.direction === 'a-to-b' ? langAName : langBName;
+    return [
+      `[${time}] ${speaker}`,
+      `  ${langAName}: ${u.textA || '—'}`,
+      `  ${langBName}: ${u.textB || '—'}`,
+    ].join('\n');
+  });
+  return [header, '', ...lines].join('\n');
+}
+export function filterLanguages(languages: LanguageOption[], query: string): LanguageOption[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return languages;
+  return languages.filter(
+    (lang) =>
+      lang.name.toLowerCase().includes(normalized) ||
+      lang.nativeName.toLowerCase().includes(normalized) ||
+      lang.code.toLowerCase().includes(normalized) ||
+      (lang.region ? lang.region.toLowerCase().includes(normalized) : false)
+  );
+}
+export function filterPhrases(
+  phrases: PhraseItem[],
+  category: 'All' | PhraseCategory,
+  query: string,
+  targetCode: string
+): PhraseItem[] {
+  const normalized = query.trim().toLowerCase();
+  return phrases.filter((item) => {
+    const matchesCategory = category === 'All' || item.category === category;
+    if (!matchesCategory) return false;
+    if (!normalized) return true;
+    const translated = item.translations[targetCode] ?? '';
+    return (
+      item.english.toLowerCase().includes(normalized) ||
+      item.context.toLowerCase().includes(normalized) ||
+      item.category.toLowerCase().includes(normalized) ||
+      translated.toLowerCase().includes(normalized)
+    );
+  });
+}
+export function getDirectionLabel(
+  direction: Direction,
+  langAName: string,
+  langBName: string
+): string {
+  return direction === 'a-to-b' ? `${langAName} to ${langBName}` : `${langBName} to ${langAName}`;
+}
+export function createSavedSession(
+  utterances: Utterance[],
+  langACode: string,
+  langBCode: string,
+  startedAt: number,
+  endedAt: number,
+  id: string
+): SavedSession | null {
+  if (utterances.length === 0) return null;
+  return {
+    id,
+    langACode,
+    langBCode,
+    startedAt,
+    endedAt: Math.max(startedAt, endedAt),
+    utterances: [...utterances],
+  };
+}
+‎tsconfig.json‎
++28
+Lines changed: 28 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "exclude": ["dist"]
+}
+‎vite.config.ts‎
++50
+Lines changed: 50 additions & 0 deletions
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,50 @@
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import fs from 'fs';
+import path from 'path';
+import {defineConfig} from 'vite';
+export default defineConfig(() => {
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      // Copies src/assets into dist/ so root-relative URLs like
+      // "/src/assets/images/..." (e.g. generate_image output) still resolve
+      // in production builds. Do not remove.
+      {
+        name: 'copy-unbundled-src-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distAssets = path.resolve(distDir, 'src/assets');
+          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+    ],
+    // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
+    // with HMR disabled cannot split React across mismatched .vite/deps hashes.
+    optimizeDeps: {
+      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+    },
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+      alias: {
+        '@': path.resolve(__dirname, '.'),
+      },
+    },
+    server: {
+      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      hmr: process.env.DISABLE_HMR !== 'true',
+      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
+      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+  };
+});
+0 commit comments
+Comments
+0
+ (0)
+Comment
+You're receiving notifications because you're subscribed to this thread.
+
+7 files remain
